@@ -30,7 +30,8 @@ const createRecipeObject = function (data) {
 
 export const loadRecipe = async function (id) {
   try {
-    const data = await AJAX(`${API_URL}${id}?key=${KEY}`);
+    const keyQuery = KEY && KEY !== '<YOUR_KEY>' ? `?key=${KEY}` : '';
+    const data = await AJAX(`${API_URL}${id}${keyQuery}`);
     state.recipe = createRecipeObject(data);
 
     if (state.bookmarks.some(bookmark => bookmark.id === id))
@@ -49,7 +50,8 @@ export const loadSearchResults = async function (query) {
   try {
     state.search.query = query;
 
-    const data = await AJAX(`${API_URL}?search=${query}&key=${KEY}`);
+    const keyQuery = KEY && KEY !== '<YOUR_KEY>' ? `&key=${KEY}` : '';
+    const data = await AJAX(`${API_URL}?search=${query}${keyQuery}`);
     // console.log(data);
 
     state.search.results = data.data.recipes.map(rec => {
@@ -147,6 +149,11 @@ export const uploadRecipe = async function (newRecipe) {
       servings: +newRecipe.servings,
       ingredients,
     };
+
+    if (!KEY || KEY === '<YOUR_KEY>')
+      throw new Error(
+        'API key is missing. Add your key in src/js/config.js to upload recipes.'
+      );
 
     const data = await AJAX(`${API_URL}?key=${KEY}`, recipe);
     state.recipe = createRecipeObject(data);
